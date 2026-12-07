@@ -103,6 +103,7 @@
     for (const k of Object.keys(SIGNALS)) out[k] = mean(ok.map(f => f[k]));
     out.dist = mean(ok.filter(f => f.dist != null).map(f => f.dist));
     out.pitch = mean(ok.filter(f => f.pitch != null).map(f => f.pitch));
+    out.yaw = mean(ok.filter(f => f.yaw != null).map(f => f.yaw));
     return out;
   }
 
@@ -182,6 +183,10 @@
     const b = signalMeans(base);
     const useTrialBase = b.n >= 3;
     const B = useTrialBase ? b : (calib || b);
+    // Baş açıları kalibrasyondaki duruşa göre: kamera yanda duruyorsa sabit açı "bakmıyor" sayılmasın
+    const ref = calib && calib.n >= 10 ? calib : B;
+    const yawRel = f => (f.yaw || 0) - (ref.yaw || 0);
+    const pitchRel = f => (f.pitch || 0) - (ref.pitch || 0);
     const stimOk = stim.filter(f => f.ok);
     const series = k => stimOk.map(f => f[k]);
     const d = k => { const m = mean(series(k)); return m == null || B[k] == null ? null : m - B[k]; };
@@ -193,8 +198,8 @@
       else if (f.blink <= BLINK_THRESHOLD) closed = false;
     }
     const posed = stimOk.filter(f => f.yaw != null);
-    const away = stim.filter(f => !f.ok || Math.abs(f.yaw || 0) > LOOK_AWAY_DEG ||
-                                   Math.abs((f.pitch || 0) - (B.pitch || 0)) > LOOK_AWAY_DEG).length;
+    const away = stim.filter(f => !f.ok || Math.abs(yawRel(f)) > LOOK_AWAY_DEG ||
+                                   Math.abs(pitchRel(f)) > LOOK_AWAY_DEG).length;
     const sDist = mean(posed.map(f => f.dist));
     const sPitch = mean(posed.map(f => f.pitch));
 
@@ -211,7 +216,7 @@
       eye_wide_d: r4(d('eye_wide')), eye_squint_d: r4(d('eye_squint')), jaw_open_d: r4(d('jaw_open')),
       blink_count: blinks,
       head_dist_change: r4(sDist != null && B.dist ? sDist / B.dist - 1 : null), // + = geri çekilme
-      head_yaw_abs: r4(mean(posed.map(f => Math.abs(f.yaw)))),
+      head_yaw_abs: r4(mean(posed.map(f => Math.abs(yawRel(f))))), // kalibrasyona göre |sapma|
       head_pitch_d: r4(sPitch != null && B.pitch != null ? sPitch - B.pitch : null),
       look_away_ratio: r4(away / Math.max(1, stim.length))
     };
