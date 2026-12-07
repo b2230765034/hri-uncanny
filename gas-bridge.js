@@ -7,7 +7,7 @@
  */
 (function (global) {
   'use strict';
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbwS7AEmpwQWOat4_tksMuvkPJKxAlHTDFVJ46L-N0igF8jD-s2xCahkzfVfDhAipK5r8A/exec';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbz0x17FRR1t9jwAy3eAAix0LMUy8dnqqtHMXqn2m1SMY6ld89wB25Ch71cml_uv3kR5ag/exec';
 
   function call(fn, args) {
     // text/plain: tarayıcı CORS ön isteği (preflight) göndermez, Apps Script bunu kabul eder
